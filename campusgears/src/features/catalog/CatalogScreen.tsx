@@ -1,6 +1,7 @@
 import { FlatList, StyleSheet, View } from "react-native";
 import { theme } from "@/constants/theme";
 import { CatalogCard } from "./components/CatalogCard";
+import { CatalogBanner } from "./components/CatalogBanner";
 import { EQUIPMENTS } from "./data/sample";
 
 export function CatalogScreen() {
@@ -16,6 +17,9 @@ export function CatalogScreen() {
             <CatalogCard equipment={item} />
           </View>
         )}
+                ListHeaderComponent={
+          <CatalogBanner title="Mượn gì hôm nay?" subtitle="Tối đa 4 thiết bị mỗi phiếu" />
+        }
         contentContainerStyle={styles.list}
       />
     </View>
