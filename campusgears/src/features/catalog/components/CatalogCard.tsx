@@ -7,7 +7,7 @@ type CatalogueCardProps = {
   equipment: Equipment;
 };
 
-export function CatalogueCard({ equipment }: CatalogueCardProps) {
+export function CatalogCard({ equipment }: CatalogueCardProps) {
   return (
     <View style={styles.card}>
       <Image source={equipment.image} style={styles.image} resizeMode="contain"/>
