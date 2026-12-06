@@ -1,14 +1,24 @@
+import { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
+import { EmptyState } from "@/components/EmptyState";
+import { SearchBar } from "@/components/SearchBar";
 import { theme } from "@/constants/theme";
+import { normalizeText } from "@/utils/normalizeText";
 import { CatalogCard } from "./components/CatalogCard";
 import { CatalogBanner } from "./components/CatalogBanner";
 import { EQUIPMENTS } from "./data/sample";
 
 export function CatalogScreen() {
+  const [keyword, setKeyword] = useState("");
+ 
+  const visibleEquipments = EQUIPMENTS.filter((equipment) =>
+    normalizeText(equipment.name).includes(normalizeText(keyword))
+  );
+
   return (
     <View style={styles.screen}>
       <FlatList
-        data={EQUIPMENTS}
+        data={visibleEquipments}
         keyExtractor={(equipment) => equipment.id}
         numColumns={2}
         columnWrapperStyle={styles.row}
@@ -17,9 +27,20 @@ export function CatalogScreen() {
             <CatalogCard equipment={item} />
           </View>
         )}
-                ListHeaderComponent={
-          <CatalogBanner title="Mượn gì hôm nay?" subtitle="Tối đa 4 thiết bị mỗi phiếu" />
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <CatalogBanner title="Mượn gì hôm nay?" subtitle="Tối đa 4 thiết bị mỗi phiếu" />
+            <SearchBar value={keyword} onChangeText={setKeyword} />
+          </View>
         }
+        ListEmptyComponent={
+          <EmptyState
+            title="Không tìm thấy món"
+            message={`Không có món nào khớp với "${keyword}".`}
+          />
+        }
+        keyboardShouldPersistTaps="handled"
+
         contentContainerStyle={styles.list}
       />
     </View>
@@ -28,6 +49,7 @@ export function CatalogScreen() {
  
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
+  header: { gap: theme.spacing.md },
   list: {
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
