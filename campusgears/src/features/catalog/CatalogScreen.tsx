@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { AppButton } from "@/components/AppButton";
 import { EmptyState } from "@/components/EmptyState";
 import { ChipGroup } from "@/components/ChipGroup";
 import { SearchBar } from "@/components/SearchBar";
@@ -8,21 +15,39 @@ import { theme } from "@/constants/theme";
 import { normalizeText } from "@/utils/normalizeText";
 import { CatalogCard } from "./components/CatalogCard";
 import { CatalogBanner } from "./components/CatalogBanner";
-import { EQUIPMENTS } from "./data/sample";
+import { useCatalog } from "./hooks/useCatalog";
 
 export function CatalogScreen() {
+  const { equipments, isLoading, error, retry } = useCatalog();
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
  
   const visibleEquipments = useMemo(() => {
     const key = normalizeText(keyword);
-    return EQUIPMENTS.filter((equipment) => {
+    return equipments.filter((equipment) => {
       const matchCategory = category === "all" || equipment.category === category;
       const matchKeyword = normalizeText(equipment.name).includes(key);
       return matchCategory && matchKeyword;
     });
-  }, [keyword, category]);
-
+  }, [equipments, keyword, category]);
+ 
+  if (isLoading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text>Đang tải danh sách thiết bị...</Text>
+      </View>
+    );
+  }
+ 
+  if (error !== null) {
+    return (
+      <View style={styles.center}>
+        <EmptyState title="Không tải được thực đơn" message={error} />
+        <AppButton title="Thử lại" onPress={retry} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
@@ -63,6 +88,13 @@ export function CatalogScreen() {
  
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
+    center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: theme.spacing.md,
+    backgroundColor: theme.colors.background,
+  },
   header: { gap: theme.spacing.md },
   list: {
     padding: theme.spacing.lg,
