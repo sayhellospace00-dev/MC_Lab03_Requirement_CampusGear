@@ -12,6 +12,14 @@ import { ChipGroup } from "@/components/ChipGroup";
 import { SearchBar } from "@/components/SearchBar";
 import { CATEGORIES, type CategoryFilter } from "@/constants/categories";
 import { theme } from "@/constants/theme";
+import { BorrowBar } from "@/features/borrow/components/BorrowBar";
+import {
+  addToBorrowSlip,
+  getTotalPrice,
+  getTotalQuantity,
+} from "@/features/borrow/utils/borrow";
+import type { BorrowItem,Purpose } from "@/types/borrow";
+import type { Equipment } from "@/types/equipment";
 import { normalizeText } from "@/utils/normalizeText";
 import { CatalogCard } from "./components/CatalogCard";
 import { CatalogBanner } from "./components/CatalogBanner";
@@ -21,7 +29,16 @@ export function CatalogScreen() {
   const { equipments, isLoading, error, retry } = useCatalog();
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
- 
+  const [items, setItems] = useState<BorrowItem[]>([]);
+  const [purpose, setPurpose] = useState<Purpose>("course");
+  const [days, setDays] = useState(1);
+
+
+  function handleAdd(equipment: Equipment) {
+    // Functional update: luôn tính từ giỏ hàng mới nhất
+    setItems((current) => addToBorrowSlip(current, equipment));
+  }
+
   const visibleEquipments = useMemo(() => {
     const key = normalizeText(keyword);
     return equipments.filter((equipment) => {
@@ -54,13 +71,16 @@ export function CatalogScreen() {
       <FlatList
         data={visibleEquipments}
         keyExtractor={(equipment) => equipment.id}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
           <View style={styles.item}>
-            <CatalogCard equipment={item} />
+            <CatalogCard
+              equipment={item}
+              onAdd={handleAdd}
+            />
           </View>
         )}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
         ListHeaderComponent={
           <View style={styles.header}>
             <CatalogBanner title="Mượn gì hôm nay?" subtitle="Tối đa 4 thiết bị mỗi phiếu" />
@@ -81,6 +101,11 @@ export function CatalogScreen() {
         keyboardShouldPersistTaps="handled"
 
         contentContainerStyle={styles.list}
+      />
+      <BorrowBar
+        quantity={getTotalQuantity(items)}
+        totalPrice={getTotalPrice(items, purpose, days)}
+        onPress={() => console.log("Phiếu mượn:", items)}
       />
     </View>
   );

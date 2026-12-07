@@ -1,7 +1,7 @@
 export const theme = {
   colors: {
     primary: "#48847D",
-    primarySoft: "#FFEDD5",
+    primarySoft: "#b0f6ee",
     background: "#F0FDFA",
     surface: "#FFFFFF",
     text: "#1C1917",
