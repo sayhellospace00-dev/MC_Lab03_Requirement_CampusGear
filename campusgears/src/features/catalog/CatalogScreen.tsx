@@ -86,9 +86,15 @@ export function CatalogScreen() {
         renderItem={({ item }) => (
           <View style={styles.item}>
             <CatalogCard
-              equipment={item}
-              onAdd={handleAdd}
-            />
+            equipment={item}
+            onAdd={handleAdd}
+            onDetail={(equipment) =>
+            router.push({
+            pathname: "/equipment",
+            params: { id: equipment.id },
+          })
+          }
+          />
           </View>
         )}
         numColumns={2}
