@@ -15,8 +15,12 @@ import {
   getTotalPrice,
 } from "./utils/borrow";
 
+import { useBorrowStatus } from "./hooks/useBorrowStatus";
+import { BorrowStatusTimeline } from "./components/BorrowStatusTimeline";
+
 export function ResultScreen() {
   const { submittedSlip, clearSubmittedSlip } = useBorrow();
+  const { stepIndex, isDone, status, countdownText } = useBorrowStatus(4, submittedSlip !== null);
 
   if (!submittedSlip) {
     return (
@@ -63,6 +67,22 @@ export function ResultScreen() {
         <Text style={styles.caption}>
           Phiếu mượn đã được tạo trên ứng dụng.
         </Text>
+      </View>
+      {/* Theo dõi trạng thái phiếu */}
+      <View style={styles.card}>
+        <Text style={styles.heading}>
+            Trạng thái phiếu mượn
+        </Text>
+        <BorrowStatusTimeline stepIndex={stepIndex} />
+        {!isDone ? (
+            <Text style={styles.countdown}>
+                Chuyển trạng thái tiếp theo sau: {countdownText}
+            </Text>
+            ) : (
+            <Text style={styles.readyMessage}>
+                Phiếu mượn đã sẵn sàng nhận thiết bị!
+            </Text>
+        )}
       </View>
 
       {/* Mã phiếu */}
@@ -261,4 +281,17 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: theme.colors.primary,
   },
+  countdown: {
+  fontSize: 14,
+  fontWeight: "700",
+  color: theme.colors.primary,
+  textAlign: "center",
+},
+
+readyMessage: {
+  fontSize: 14,
+  fontWeight: "700",
+  color: theme.colors.success,
+  textAlign: "center",
+},
 });

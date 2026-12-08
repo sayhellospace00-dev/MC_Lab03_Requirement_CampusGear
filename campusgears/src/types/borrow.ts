@@ -15,3 +15,5 @@ export type BorrowSlip = {
   detail?: string; 
   summary: string 
 };
+
+export type BorrowStatus = "pending" | "approved" | "ready";
