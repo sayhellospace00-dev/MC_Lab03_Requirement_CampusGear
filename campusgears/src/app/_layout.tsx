@@ -17,6 +17,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ title: "CampusGear" }} />
         <Stack.Screen name="equipment" options={{ title: "Chi tiết" }} />
         <Stack.Screen name="slip" options={{ title: "Phiếu mượn" }}/>
+        <Stack.Screen name="result" options={{ title: "Kết quả" }}/>
       </Stack>
     </BorrowProvider>
   );

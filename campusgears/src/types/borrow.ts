@@ -13,4 +13,5 @@ export type BorrowSlip = {
   days: number; 
   purpose: Purpose; 
   detail?: string; 
-  summary: string }
+  summary: string 
+};

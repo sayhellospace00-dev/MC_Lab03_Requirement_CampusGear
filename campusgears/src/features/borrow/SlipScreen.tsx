@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+import { submitBorrowSlip } from "./services/borrowService";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View, } from "react-native";
 import { AppButton } from "@/components/AppButton";
@@ -29,14 +31,17 @@ export function SlipScreen() {
     setDays,
     change,
     remove,
+    completeSubmission,
   } = useBorrow();
 
   const [detail, setDetail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const isEvent = purpose === "event";
   const isDetailValid = !isEvent || detail.trim().length >= 10;
-  
-  function handleSubmit() {
-    if (items.length === 0) return;
+
+  async function handleSubmit() {
+    if (items.length === 0 || isSubmitting) return;
 
     if (!isDetailValid) {
       Alert.alert(
@@ -46,10 +51,29 @@ export function SlipScreen() {
       return;
     }
 
-    Alert.alert(
-      "Phiếu mượn",
-      "Thông tin đã hợp lệ."
-    );
+    try {
+      setIsSubmitting(true);
+
+      const slip = await submitBorrowSlip({
+        items,
+        days,
+        purpose,
+        detail: isEvent ? detail.trim() : undefined,
+        summary: `Tổng cộng: ${formatMoney(totalPrice)}`,
+      });
+
+      completeSubmission(slip);
+      router.replace("/result");
+    } catch (error) {
+      Alert.alert(
+        "Không thể gửi phiếu",
+        error instanceof Error
+          ? error.message
+          : "Đã xảy ra lỗi. Vui lòng thử lại."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   if (items.length === 0) {
@@ -191,15 +215,16 @@ export function SlipScreen() {
         </View>
       </View>
 
-      {/* Gửi phiếu */}
+      {/* Nút gửi phiếu */}
       <AppButton
-        title="Gửi phiếu mượn"
+        title={isSubmitting ? "Đang gửi..." : "Gửi phiếu mượn"}
         onPress={handleSubmit}
-        disabled={!isDetailValid}
+        disabled={!isDetailValid || isSubmitting}
       />
     </ScrollView>
   );
 }
+
  
 const styles = StyleSheet.create({
   screen: {
