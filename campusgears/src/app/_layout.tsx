@@ -1,25 +1,22 @@
 import { Stack } from "expo-router";
-import { Text } from "react-native"; 
+import { theme } from "@/constants/theme";
+import { BorrowProvider } from "@/features/borrow/BorrowContext";
 
 export default function RootLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerTitle: () => (
-          <Text
-            style={{
-              color: "#48847D",
-              fontSize: 20,
-              fontWeight: "bold",
-            }}
-          >
-            CampusGear
-          </Text>
-        ),
-        headerTitleAlign: "center",
-        headerTransparent: false, // header đục, không đè lên nội dung
-        headerStyle: { backgroundColor: "#F0FDFA" },
-      }}
-    />
+    <BorrowProvider>
+      <Stack
+        screenOptions={{
+          headerTransparent: false,
+          headerStyle: { backgroundColor: theme.colors.background },
+          headerTintColor: theme.colors.primary,
+          headerShadowVisible: false,
+          headerBackTitle: "Menu",
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: "CampusGear" }} />
+        <Stack.Screen name="slip" options={{ title: "Phiếu mượn" }} />
+      </Stack>
+    </BorrowProvider>
   );
 }

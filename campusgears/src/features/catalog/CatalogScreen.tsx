@@ -1,3 +1,5 @@
+
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,48 +8,55 @@ import {
   Text,
   View,
 } from "react-native";
+
 import { AppButton } from "@/components/AppButton";
 import { EmptyState } from "@/components/EmptyState";
 import { ChipGroup } from "@/components/ChipGroup";
 import { SearchBar } from "@/components/SearchBar";
+
 import { CATEGORIES, type CategoryFilter } from "@/constants/categories";
 import { theme } from "@/constants/theme";
-import { BorrowBar } from "@/features/borrow/components/BorrowBar";
-import {
-  addToBorrowSlip,
-  getTotalPrice,
-  getTotalQuantity,
-} from "@/features/borrow/utils/borrow";
-import type { BorrowItem,Purpose } from "@/types/borrow";
+
 import type { Equipment } from "@/types/equipment";
+
+import { BorrowBar } from "@/features/borrow/components/BorrowBar";
+import { useBorrow } from "@/features/borrow/BorrowContext";
+
 import { normalizeText } from "@/utils/normalizeText";
+
 import { CatalogCard } from "./components/CatalogCard";
 import { CatalogBanner } from "./components/CatalogBanner";
 import { useCatalog } from "./hooks/useCatalog";
 
 export function CatalogScreen() {
   const { equipments, isLoading, error, retry } = useCatalog();
+
+  const {
+    add,
+    totalQuantity,
+    totalPrice,
+  } = useBorrow();
+
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const [items, setItems] = useState<BorrowItem[]>([]);
-  const [purpose, setPurpose] = useState<Purpose>("course");
-  const [days, setDays] = useState(1);
-
 
   function handleAdd(equipment: Equipment) {
-    // Functional update: luôn tính từ giỏ hàng mới nhất
-    setItems((current) => addToBorrowSlip(current, equipment));
+    add(equipment);
   }
 
   const visibleEquipments = useMemo(() => {
     const key = normalizeText(keyword);
+
     return equipments.filter((equipment) => {
-      const matchCategory = category === "all" || equipment.category === category;
+      const matchCategory =
+        category === "all" || equipment.category === category;
+
       const matchKeyword = normalizeText(equipment.name).includes(key);
+
       return matchCategory && matchKeyword;
     });
   }, [equipments, keyword, category]);
- 
+
   if (isLoading) {
     return (
       <View style={styles.center}>
@@ -56,11 +65,14 @@ export function CatalogScreen() {
       </View>
     );
   }
- 
+
   if (error !== null) {
     return (
       <View style={styles.center}>
-        <EmptyState title="Không tải được thực đơn" message={error} />
+        <EmptyState
+          title="Không tải được danh sách thiết bị"
+          message={error}
+        />
         <AppButton title="Thử lại" onPress={retry} />
       </View>
     );
@@ -83,8 +95,16 @@ export function CatalogScreen() {
         columnWrapperStyle={styles.row}
         ListHeaderComponent={
           <View style={styles.header}>
-            <CatalogBanner title="Mượn gì hôm nay?" subtitle="Tối đa 4 thiết bị mỗi phiếu" />
-            <SearchBar value={keyword} onChangeText={setKeyword} />
+            <CatalogBanner
+              title="Mượn gì hôm nay?"
+              subtitle="Tối đa 4 thiết bị mỗi phiếu"
+            />
+
+            <SearchBar
+              value={keyword}
+              onChangeText={setKeyword}
+            />
+
             <ChipGroup
               options={CATEGORIES}
               selected={category}
@@ -94,39 +114,44 @@ export function CatalogScreen() {
         }
         ListEmptyComponent={
           <EmptyState
-            title="Không tìm thấy món"
+            title="Không tìm thấy thiết bị"
             message="Thử từ khóa khác hoặc chọn nhóm Tất cả."
           />
         }
         keyboardShouldPersistTaps="handled"
-
         contentContainerStyle={styles.list}
       />
+
       <BorrowBar
-        quantity={getTotalQuantity(items)}
-        totalPrice={getTotalPrice(items, purpose, days)}
-        onPress={() => console.log("Phiếu mượn:", items)}
+        quantity={totalQuantity}
+        totalPrice={totalPrice}
+        onPress={() => router.push("/slip")}
       />
     </View>
   );
 }
- 
+
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.colors.background },
-    center: {
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     gap: theme.spacing.md,
     backgroundColor: theme.colors.background,
   },
-  header: { gap: theme.spacing.md },
+  header: {
+    gap: theme.spacing.md,
+  },
   list: {
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
     paddingBottom: 120,
   },
-    row: {
+  row: {
     gap: theme.spacing.md,
   },
   item: {
