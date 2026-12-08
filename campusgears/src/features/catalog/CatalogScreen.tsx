@@ -48,14 +48,19 @@ export function CatalogScreen() {
     const key = normalizeText(keyword);
 
     return equipments.filter((equipment) => {
-      const matchCategory =
-        category === "all" || equipment.category === category;
+    const matchCategory =
+      category === "all" ||
+      (category === "available"
+        ? equipment.stock > 0
+        : equipment.category === category);
 
-      const matchKeyword = normalizeText(equipment.name).includes(key);
+    // Lọc theo tên thiết bị
+    const matchKeyword =
+      normalizeText(equipment.name).includes(key);
 
-      return matchCategory && matchKeyword;
-    });
-  }, [equipments, keyword, category]);
+    return matchCategory && matchKeyword;
+  });
+}, [equipments, keyword, category]);
 
   if (isLoading) {
     return (
